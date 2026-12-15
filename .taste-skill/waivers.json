@@ -1,0 +1,17 @@
+[
+ {
+  "check": "hero-lines",
+  "target": "section.hero h1",
+  "reason": "the stress test fills the h1 with 45-47 Latin characters; both pages are Korean and their real h1s are short: index.html 목포 신흥로의 동네 카페 (11 characters, one line at 1440 and 390), menu.html 내안의 커피 메뉴와 가격 (12 characters, one line at 1440, two at 390)"
+ },
+ {
+  "check": "row-lines",
+  "target": "section#place > div.wrap > div.trio",
+  "reason": "the dealt place composition trio (sections.md, Designed variety) is three photographs of three sizes with their tops on one line (span-5, span-4, span-3), so its items are meant to be 486/384/282px tall, not one card row"
+ },
+ {
+  "check": "hover-move",
+  "target": "section#menu > div.wrap > div.grid > a.pl-photo.m-zoom:nth-of-type(1)",
+  "reason": "the linked menu photographs do zoom on hover: a Playwright hover on the first one moves its img from transform none to matrix(1.03, 0, 0, 1.03, 0, 0) after 900ms (the motion layer's m-zoom); the check samples before the transition shows"
+ }
+]

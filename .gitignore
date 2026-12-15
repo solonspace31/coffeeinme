@@ -1,0 +1,46 @@
+# The site is index.html, menu.html, favicon.png, share.jpg and the files under assets/ listed below.
+
+# Checker output, the checker's Chrome profile and screenshots: kept out. The gate's waivers stay.
+/.taste-skill/*
+!/.taste-skill/waivers.json
+/shots/
+# An old name search from the first draft, no longer used
+/names.json
+
+# The design kit was copied whole; only the files the two pages load are kept
+/assets/*
+!/assets/img/
+!/assets/system.css
+!/assets/system.js
+!/assets/motion/
+/assets/motion/*
+!/assets/motion/motion.css
+!/assets/motion/motion.js
+!/assets/backgrounds/
+/assets/backgrounds/*
+!/assets/backgrounds/backgrounds.css
+!/assets/icons/
+/assets/icons/*
+!/assets/icons/icon.css
+!/assets/layout/
+/assets/layout/*
+!/assets/layout/layout.css
+!/assets/layout/layout.js
+!/assets/ui/
+/assets/ui/*
+!/assets/ui/ui.js
+!/assets/ui/cards.css
+!/assets/moments/
+/assets/moments/*
+!/assets/moments/moments.js
+!/assets/moments/lib.js
+!/assets/moments/picture-develops/
+/assets/moments/picture-develops/*
+!/assets/moments/picture-develops/moment.css
+!/assets/moments/picture-develops/moment.js
+
+# Never commit secrets or installed packages
+.env
+.env.*
+node_modules/
+.DS_Store
