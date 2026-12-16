@@ -10,8 +10,13 @@
   "reason": "the dealt place composition trio (sections.md, Designed variety) is three photographs of three sizes with their tops on one line (span-5, span-4, span-3), so its items are meant to be 486/384/282px tall, not one card row"
  },
  {
-  "check": "hover-move",
-  "target": "section#menu > div.wrap > div.grid > a.pl-photo.m-zoom:nth-of-type(1)",
-  "reason": "the linked menu photographs do zoom on hover: a Playwright hover on the first one moves its img from transform none to matrix(1.03, 0, 0, 1.03, 0, 0) after 900ms (the motion layer's m-zoom); the check samples before the transition shows"
+  "check": "phone-number",
+  "target": "div.visit.visit--card > div.visit__cols > div.visit__col.stack-4 > p.visit__phone",
+  "reason": "0507-1363-9621 is the cafe's own phone number (a Naver Smart Call number), given by the owner on 2026-12-16 to print on the site and to take bean orders by phone; it is not an invented number (one waiver covers the visit card, the footer line and the bean-order button, which the checker groups under it)"
+ },
+ {
+  "check": "phone-number",
+  "target": "div.visit__cols > div.visit__col.stack-4 > p.visit__phone > a.link.nw",
+  "reason": "0507-1363-9621 is the cafe's own phone number (a Naver Smart Call number), given by the owner on 2026-12-16 to print on the site and to take bean orders by phone; it is not an invented number (one waiver covers the visit card, the footer line and the bean-order button, which the checker groups under it)"
  }
 ]
