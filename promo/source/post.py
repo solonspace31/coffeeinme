@@ -1,5 +1,5 @@
 """Cut the shots together, add dissolves, Korean captions, end card and sound -> mp4 1920x1080"""
-import cv2,numpy as np,subprocess,os,sys,glob
+import cv2,json,numpy as np,subprocess,os,sys,glob
 from PIL import Image,ImageDraw,ImageFont
 FPS=24; W,H=1920,1080; X=10  # dissolve frames
 L=dict(s1=5.4,s2=4.4,s3=5.2,s4=5.0,s5=4.2,s6=4.0,s7=3.8,s8=5.0); HOLD=2.4
@@ -35,8 +35,17 @@ yy,xx=np.mgrid[0:H,0:W]; vig=(1-.17*np.clip((((xx-W/2)/(W/2))**2+((yy-H/2)/(H/2)
 def grade(im,k):
     if k in('s1','s8'): return im
     x=np.clip(im/255,0,1)**.86; x=x+.10*(x-.5)*(1-np.abs(2*x-1)); l=x.mean(2,keepdims=True); return np.clip(l+(x-l)*1.13,0,1)*255
+TR={k:json.load(open(p)) for k in ks for p in [f'out/track_{k}.json'] if os.path.exists(p)}
+def patch(im,k,i):
+    """complete the lower stroke of the E in SINCE on the sign (projected per frame)"""
+    if k not in TR: return im
+    q=np.array(TR[k][i]); p,s=q[:6],q[6]; x0,y0=(np.floor(p.min(0))-2).astype(int); w,h=(np.ceil(p.max(0))+2).astype(int)-(x0,y0)
+    if min(x0,y0,s[0]-2,s[1]-2)<0 or x0+w>=im.shape[1] or y0+h>=im.shape[0]: return im
+    m=np.zeros((h*16,w*16),'uint8'); cv2.fillPoly(m,[((p-(x0,y0))*16).round().astype('int32')],255); m=cv2.resize(m,(int(w),int(h)),interpolation=cv2.INTER_AREA)[...,None]/255.
+    c=im[int(s[1])-1:int(s[1])+2,int(s[0])-1:int(s[0])+2].reshape(-1,3); c=c[np.argmin(c.sum(1)) if k!='s2' else np.argmax(c.sum(1))].astype('f4')
+    r=im[y0:y0+h,x0:x0+w]; im[y0:y0+h,x0:x0+w]=(r*(1-m)+c*m).round().astype('uint8'); return im
 def raw(k,i):
-    im=cv2.imread(f'out/fr/{k}_{min(i,n[k]-1):04d}.jpg'); im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4).astype('f4'); im+= .45*(im-cv2.GaussianBlur(im,(0,0),1.6)); return grade(im,k)
+    i=min(i,n[k]-1); im=patch(cv2.imread(f'out/fr/{k}_{i:04d}.jpg'),k,i); im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4).astype('f4'); im+= .45*(im-cv2.GaussianBlur(im,(0,0),1.6)); return grade(im,k)
 def comp(im,l,a): a_=l[...,3:]*a; return im*(1-a_)+l[...,:3]*255*a
 rng=np.random.default_rng(1); grain=[rng.normal(0,1.3,(H,W,1)).astype('f4') for _ in range(5)]
 def frame(f):

@@ -176,4 +176,4 @@ def main():
         p=os.path.join(os.path.abspath(a.out),f'{a.shot}_{i:04d}.jpg')
         if os.path.exists(p) and not a.times: continue
         t1=time.time(); up(i/FPS); R.filepath=p+'.tmp.jpg'; bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('F',a.shot,i,round(time.time()-t1,1),flush=True)
-main()
+if __name__=="__main__": main()
