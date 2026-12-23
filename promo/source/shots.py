@@ -4,8 +4,21 @@ import bpy, cafe as C
 from cafe import V,M,Person,Steam,sip_cup,empty,mat
 FPS=24; pi=math.pi
 def ss(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
+PORT=None  # shot name when rendering 9:16
+VCAM=dict( # portrait cameras: (keys, lens); lens covers the tall side
+ s1=([(0,(1.25,-8.0,1.5),(1.72,0,2.55)),(5.4,(2.5,-6.1,1.55),(2.6,0,2.5))],26),
+ s2=([(0,(4.9,.6,1.6),(1.6,4.4,1.22)),(4.9,(3.5,1.5,1.5),(3.3,5.6,1.38))],22),
+ s3=([(0,(2.98,3.68,1.44),(2.60,5.30,1.32)),(5.2,(2.20,3.86,1.50),(2.60,5.36,1.34))],33),
+ s4=None,
+ s5=([(0,(3.72,1.10,1.40),(3.38,2.75,1.02)),(4.2,(3.12,1.05,1.34),(3.38,2.75,1.03))],24.5),
+ s6=([(0,(3.36,1.35,1.18),(3.08,2.7,1.10)),(4.0,(3.18,1.52,1.18),(3.05,2.7,1.12))],34),
+ s7=([(0,(5.65,.95,1.45),(5.97,3.3,1.02)),(3.8,(5.95,1.10,1.35),(5.96,3.3,1.04))],26),
+ s8=([(0,(3.4,-3.7,1.55),(3.4,1,1.45)),(1.8,(3.45,-5.8,1.7),(3.5,0,2.1)),(5.0,(3.5,-9.6,2.05),(3.5,0,2.7))],26))
 def cam(sc,keys,u,lens=35,focus=None,f=2.8):
     """keys: (u,pos,target); smooth interpolation across the whole move"""
+    if PORT:
+        if VCAM[PORT]: keys,lens=VCAM[PORT]
+        else: lens=lens*.62
     u=max(keys[0][0],min(keys[-1][0],u))
     for a,b in zip(keys,keys[1:]):
         if u<=b[0]: k=(u-a[0])/(b[0]-a[0]); break
@@ -158,12 +171,22 @@ def s8(sc):
         for p in(m,j,a,h,b): p.face('open','laugh' if p in(j,a) else 'smile')
         cam(sc,[(0,(3.4,-3.7,1.55),(3.4,1,1.35)),(1.8,(3.45,-5.6,1.7),(3.5,0,2.0)),(5.0,(3.5,-9.0,2.05),(3.5,0,2.55))],t,30)
     return up,5.0,True
+def dusk(sc):
+    """gradient evening sky, seen by the camera only (lighting stays as designed)"""
+    t=sc.world.node_tree; N=t.nodes; out=next(n for n in N if n.type=='OUTPUT_WORLD'); src=out.inputs['Surface'].links[0].from_socket
+    g=N.new('ShaderNodeTexCoord'); x=N.new('ShaderNodeSeparateXYZ'); r=N.new('ShaderNodeValToRGB'); b=N.new('ShaderNodeBackground'); lp=N.new('ShaderNodeLightPath'); mx=N.new('ShaderNodeMixShader')
+    e=r.color_ramp.elements; e[0].position=.30; e[0].color=(.115,.060,.085,1); e[1].position=.66; e[1].color=(.004,.008,.028,1); m=e.new(.45); m.color=(.026,.028,.075,1)
+    L=t.links.new; L(g.outputs['Generated'],x.inputs[0]); L(x.outputs['Z'],r.inputs[0]); L(r.outputs[0],b.inputs[0]); L(lp.outputs['Is Camera Ray'],mx.inputs[0]); L(src,mx.inputs[1]); L(b.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs['Surface'])
 SHOTS=dict(s1=s1,s2=s2,s3=s3,s4=s4,s5=s5,s6=s6,s7=s7,s8=s8)
 def main():
-    import argparse; ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--times'); ap.add_argument('--w',type=int,default=1280); ap.add_argument('--spp',type=int,default=6); ap.add_argument('--out',default='out/still'); ap.add_argument('--mod',type=int,default=1); ap.add_argument('--rem',type=int,default=0); ap.add_argument('--threads',type=int,default=0); a=ap.parse_args()
+    import argparse; ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--times'); ap.add_argument('--w',type=int,default=1280); ap.add_argument('--spp',type=int,default=6); ap.add_argument('--out',default='out/still'); ap.add_argument('--mod',type=int,default=1); ap.add_argument('--rem',type=int,default=0); ap.add_argument('--port',action='store_true'); ap.add_argument('--threads',type=int,default=0); a=ap.parse_args()
+    global PORT; PORT=a.shot if a.port else None
     t0=time.time(); f=SHOTS[a.shot]; night=a.shot in('s1','s8'); sc=C.init(night); up,dur,_=f(sc)
+    if a.port and night: dusk(sc)
     R=sc.render; R.engine='CYCLES'; c=sc.cycles; c.samples=a.spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.05; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.use_light_tree=True; c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=10; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.seed=0
-    R.use_persistent_data=True; R.resolution_x=a.w; R.resolution_y=a.w*9//16; R.image_settings.file_format='JPEG'; R.image_settings.quality=96
+    R.use_persistent_data=True; R.resolution_x=a.w; R.resolution_y=a.w*9//16
+    if a.port: R.resolution_x,R.resolution_y=R.resolution_y,R.resolution_x
+    R.image_settings.file_format='JPEG'; R.image_settings.quality=96
     c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; sc.world.light_settings.distance=1.5; sc.world.light_settings.ao_factor=.4 if night else 1.0
     for m in bpy.data.materials:
         if m.name not in('led',): m.cycles.emission_sampling='NONE'

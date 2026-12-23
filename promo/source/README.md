@@ -9,6 +9,12 @@ Blender(`bpy` 5.3) 스크립트로 만든 3D 애니메이션입니다. 이 폴�
     python post.py 0 99999 out/video.mp4                      # 편집·자막 (끝 프레임까지)
     ffmpeg -i out/video.mp4 -i out/music.wav -c:v copy -c:a aac -b:a 192k -shortest promo.mp4
 
+인스타 릴스용 세로(1080×1920)는 카메라와 자막 배치가 따로 있고, 음악은 같은 파일을 씁니다.
+
+    mkdir -p out/frv
+    python shots.py s1 --port --w 1280 --out out/frv          # s1 … s8
+    python post.py 0 99999 out/video-reels.mp4 --port
+
 - `cafe.py`: 가게, 소품, 인물 모델  ·  `shots.py`: 장면별 연기와 카메라
 - `post.py`: 자막 문구와 편집  ·  `music.py`: 직접 합성한 음악
 - `textures.py`: 가게 사진에서 로고, 벽화, 메뉴판을 추출 (사진은 저장소에 없음, 결과물만 `tex/`에 있음)
