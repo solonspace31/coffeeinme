@@ -31,7 +31,7 @@ MINA=dict(name='mina',hair='#5a3420',top='#e2a63a',pants='#5b6b86',style='long',
 JUN=dict(name='jun',skin='#e8b48e',hair='#1d1613',top='#2f4a6d',pants='#8b7a62',style='short',shoe='#7a4a2c')
 SORA=dict(name='sora',skin='#f4cdb0',hair='#241915',top='#c9705a',pants='#3a3a44',style='bob',shoe='#efe9df',scarf='#f2e4c9')
 HANA=dict(name='hana',skin='#f0c3a0',hair='#8d8782',top='#8fa58a',pants='#5a4a44',style='bun',shoe='#6a4a3a',glasses=True)
-BARI=dict(name='bari',skin='#efc09c',hair='#2b1d17',top='#f3efe6',pants='#2c2f36',style='bob',sleeve='short',apron='#6b3420',glasses=True,shoe='#26262a')
+BARI=dict(name='bari',skin='#efc09c',hair='#2b1d17',top='#f3efe6',pants='#2c2f36',style='bob',sleeve='short',apron='#6b3420',shoe='#26262a')
 def hide(*g):
     for k in g:
         for o in C.GROUPS.get(k,[]): o.hide_render=True
@@ -112,24 +112,11 @@ def s3(sc):
             v=(t-2.6-i*.55)/1.7; q.hide_render=not 0<v<1; q.location=(X+.20+.05*i+.03*math.sin(v*6+i),Y+.1,Z+.28+.32*v); z=max(.01,math.sin(pi*max(0,min(1,v)))**.5); q.scale=(z,)*3
     return up,5.2,False
 def s4(sc):
-    hide('ext','frontplants'); r=random.Random(5); z=.74; cx,cy=3.35,2.32
+    hide('ext','frontplants'); z=.74; cx,cy=3.35,2.32
     a=C.cup_mug(); a.matrix_world=M.Translation((cx-.15,cy-.02,z+.012))@M.Rotation(pi+.12,4,'Z'); b=C.cup_latte(); b.matrix_world=M.Translation((cx+.03,cy-.11,z+.012))@M.Rotation(pi-.35,4,'Z'); i=C.cup_ice(); i.matrix_world=M.Translation((cx+.17,cy+.03,z+.010))
     ol=mat('oak'); lt=mat('coaster','#c58a66',.6); C.cyl(.062,.011,(cx+.17,cy+.03,z),lt); C.cyl(.075,.011,(cx-.15,cy-.02,z),ol); C.lathe([(0,0),(.05,0),(.082,.010),(.08,.012),(.05,.005),(0,.005)],mat('ceramic'),(cx+.03,cy-.11,z)); b.location.z=z+.006
-    m1=mat('bean1','#4a2412',.32,coat=.6); m2=mat('bean2','#5e3018',.35,coat=.6); B=[]; pts=[]
-    occ=[(cx-.15,cy-.02,.10),(cx+.03,cy-.11,.105),(cx+.17,cy+.03,.085)]
-    while len(B)<46:
-        x=cx+r.uniform(-.36,.36); y=cy+r.uniform(-.30,.14)
-        if any(math.hypot(x-p,y-q)<w for p,q,w in occ) or any(math.hypot(x-p,y-q)<.021 for p,q in pts): continue
-        pts.append((x,y)); B.append((C.bean(m1 if r.random()<.6 else m2,None),x,y,r.uniform(.1,2.6),[r.uniform(-9,9) for _ in range(3)],r.uniform(0,6.3),r.uniform(-.10,.10)))
     st=[Steam(.11,.24,2),Steam(.12,.24,5)]
     def up(t):
-        for o,x,y,t0,w,az,dx in B: # slow-motion fall, one small bounce, settle
-            T=t-t0; g=1.9; h=.55; tf=math.sqrt(2*h/g)
-            if T<0: zz=h+ -T*.9; rem=tf-T
-            elif T<tf: zz=h-.5*g*T*T; rem=tf-T
-            else:
-                q=T-tf; vb=.30; zz=max(0,vb*q-.5*g*q*q); rem=-min(q,2*vb/g)+2*vb/g; rem*=-.4
-            sp=rem if T<tf else rem; o.location=(x+dx*max(0,tf-T),y,z+.0045+zz); o.rotation_euler=(w[0]*sp,w[1]*sp,az+w[2]*sp*.3); o.hide_render=T<-.3
         c=cam(sc,[(0,(cx-.42,cy-.72,1.12),(cx-.09,cy-.03,.80)),(5.0,(cx+.30,cy-.66,1.00),(cx+.05,cy-.03,.805))],t,46,(cx+.0,cy-.07,.80),5.6)
         st[0].set((cx-.15,cy-.01,z+.11),c,t); st[1].set((cx+.03,cy-.1,z+.075),c,t+3)
     return up,5.0,False
@@ -177,9 +164,23 @@ def dusk(sc):
     g=N.new('ShaderNodeTexCoord'); x=N.new('ShaderNodeSeparateXYZ'); r=N.new('ShaderNodeValToRGB'); b=N.new('ShaderNodeBackground'); lp=N.new('ShaderNodeLightPath'); mx=N.new('ShaderNodeMixShader')
     e=r.color_ramp.elements; e[0].position=.30; e[0].color=(.115,.060,.085,1); e[1].position=.66; e[1].color=(.004,.008,.028,1); m=e.new(.45); m.color=(.026,.028,.075,1)
     L=t.links.new; L(g.outputs['Generated'],x.inputs[0]); L(x.outputs['Z'],r.inputs[0]); L(r.outputs[0],b.inputs[0]); L(lp.outputs['Is Camera Ray'],mx.inputs[0]); L(src,mx.inputs[1]); L(b.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs['Surface'])
+def patch_head(sc,src,dst):
+    """re-render just the box around the owner's head and feather it into an existing frame"""
+    import cv2,numpy as np; from bpy_extras.object_utils import world_to_camera_view as wc
+    R=sc.render; W,H=R.resolution_x,R.resolution_y; h=bpy.data.objects['bariH'].matrix_world; im=cv2.imread(src); assert im.shape[:2]==(H,W)
+    q=[wc(sc,sc.camera,h@V((x,y,z))) for x in(-.27,.27) for y in(-.29,.26) for z in(-.10,.44)]; m=10
+    x0=max(0,int(min(v.x for v in q)*W)-m); x1=min(W,int(max(v.x for v in q)*W)+m); y0=max(0,int(min(v.y for v in q)*H)-m); y1=min(H,int(max(v.y for v in q)*H)+m)
+    if x1-x0<4 or y1-y0<4: cv2.imwrite(dst+'.t.jpg',im,[1,97]); os.replace(dst+'.t.jpg',dst); return
+    R.use_border=R.use_crop_to_border=True; R.border_min_x,R.border_max_x=(x0+.01)/W,(x1+.01)/W; R.border_min_y,R.border_max_y=(y0+.01)/H,(y1+.01)/H
+    f=R.image_settings.file_format; R.image_settings.file_format='PNG'; R.filepath=dst+'.tmp.png'; bpy.ops.render.render(write_still=True); R.image_settings.file_format=f
+    n=cv2.imread(dst+'.tmp.png'); os.remove(dst+'.tmp.png'); assert n.shape[:2]==(y1-y0,x1-x0),(n.shape,x0,x1,y0,y1)
+    a,b=H-y1,H-y0; k=np.ones((H,W),'f4'); g=8. # no feather where the box touches the picture edge
+    X=np.arange(W); Y=np.arange(H); f1=lambda c,lo,hi,N: np.clip(np.minimum((c-lo+1)/g if lo>0 else 9,(hi-c)/g if hi<N else 9),0,1)
+    k=(f1(Y,a,b,H)[:,None]*f1(X,x0,x1,W)[None])[a:b,x0:x1,None]; im[a:b,x0:x1]=(im[a:b,x0:x1]*(1-k)+n*k).round().astype('uint8')
+    cv2.imwrite(dst+'.t.jpg',im,[1,97]); os.replace(dst+'.t.jpg',dst)
 SHOTS=dict(s1=s1,s2=s2,s3=s3,s4=s4,s5=s5,s6=s6,s7=s7,s8=s8)
 def main():
-    import argparse; ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--times'); ap.add_argument('--w',type=int,default=1280); ap.add_argument('--spp',type=int,default=6); ap.add_argument('--out',default='out/still'); ap.add_argument('--mod',type=int,default=1); ap.add_argument('--rem',type=int,default=0); ap.add_argument('--port',action='store_true'); ap.add_argument('--threads',type=int,default=0); a=ap.parse_args()
+    import argparse; ap=argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('--times'); ap.add_argument('--w',type=int,default=1280); ap.add_argument('--spp',type=int,default=6); ap.add_argument('--out',default='out/still'); ap.add_argument('--mod',type=int,default=1); ap.add_argument('--rem',type=int,default=0); ap.add_argument('--port',action='store_true'); ap.add_argument('--patch',help='folder of finished frames: re-render only the owner\'s head and blend it in'); ap.add_argument('--threads',type=int,default=0); a=ap.parse_args()
     global PORT; PORT=a.shot if a.port else None
     t0=time.time(); f=SHOTS[a.shot]; night=a.shot in('s1','s8'); sc=C.init(night); up,dur,_=f(sc)
     if a.port and night: dusk(sc)
@@ -198,5 +199,8 @@ def main():
         if i%a.mod!=a.rem: continue
         p=os.path.join(os.path.abspath(a.out),f'{a.shot}_{i:04d}.jpg')
         if os.path.exists(p) and not a.times: continue
-        t1=time.time(); up(i/FPS); R.filepath=p+'.tmp.jpg'; bpy.context.view_layer.update(); bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('F',a.shot,i,round(time.time()-t1,1),flush=True)
+        t1=time.time(); up(i/FPS); R.filepath=p+'.tmp.jpg'; bpy.context.view_layer.update(); 
+        if a.patch: patch_head(sc,os.path.join(a.patch,os.path.basename(p)),p)
+        else: bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p)
+        print('F',a.shot,i,round(time.time()-t1,1),flush=True)
 if __name__=="__main__": main()

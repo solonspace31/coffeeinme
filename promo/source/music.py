@@ -42,8 +42,6 @@ for b in range(nb+1):
 # effects
 for i,m in enumerate((88,93,91,96)): put('fx',bell(m,1.6),T['s1']+3.05+i*.11,.09,-.4)
 n=int(3.9*SR); t=np.arange(n)/SR; pour=bp(rng.normal(size=n),500,2600)*(1+.5*lp(rng.normal(size=n),9)*18)*np.minimum(1,t/.3)*np.clip((3.9-t)/.4,0,1); put('fx',pour/np.abs(pour).max(),T['s3']+.85,.075)
-for _ in range(26): # beans tapping the table
-    d=int(.05*SR); tt=np.arange(d)/SR; put('fx',np.sin(2*np.pi*rng.uniform(1100,2300)*tt)*np.exp(-tt*140),T['s4']+.75+rng.uniform(0,2.6),rng.uniform(.03,.075),rng.uniform(-.6,.6))
 for i,m in enumerate((100,105,103)): put('fx',bell(m,1.0),T['s6']+1.9+i*.13,.05,.3)
 for m in(98,103.4): put('fx',bell(m,1.1),T['s7']+.72,.085,0)
 def verb(x,d,w):
