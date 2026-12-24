@@ -1,6 +1,6 @@
 ---
 name: instagram-caption
-description: Use when the owner of 내안의 커피 wants an Instagram post or caption (인스타그램 글, 피드글, 홍보글, 해시태그), sends a cafe photo to post, asks to promote a menu item, beans or shop news, or shares past posts so new ones match the shop's voice (말투).
+description: Use when the owner of 내안의 커피 wants an Instagram post or caption (인스타그램 글, 피드글, 홍보글, 해시태그), sends a cafe photo to post, asks to promote a menu item, beans or shop news, asks what to post this week (이번 주 뭐 올려, 주간 홍보 계획), or shares past posts so new ones match the shop's voice (말투).
 ---
 
 # 내안의 커피 피드글 쓰기
@@ -10,7 +10,7 @@ description: Use when the owner of 내안의 커피 wants an Instagram post or c
 ## 순서
 
 1. 가게 정보를 읽는다: `python3 .claude/skills/instagram-caption/scripts/facts.py`
-2. 같은 폴더의 `voice.md`에서 말투를 읽는다.
+2. 같은 폴더의 `voice.md`에서 말투를, `plan.md`에서 주간 계획과 영업 변경을 읽는다.
 3. 사진이 있으면 직접 열어 보고, 글의 중심이 될 구체적인 장면 하나를 고른다.
 4. 서로 다른 장면이나 생각에서 출발하는 글 2가지를 쓴다.
 5. 글마다 본문과 해시태그를 함께 점검하고, "통과"가 나올 때까지 고친다: `python3 .claude/skills/instagram-caption/scripts/check.py <<'EOF'` … `EOF`
@@ -51,6 +51,10 @@ description: Use when the owner of 내안의 커피 wants an Instagram post or c
 ```
 
 끝에 어느 쪽이 마음에 드는지, 고칠 곳이 있는지 한 문장으로 묻는다. 올리는 일은 사장님이 직접 한다.
+
+## 주간 계획
+
+사장님이 "이번 주 글 써줘", "오늘 뭐 올려?"라고 하면 `plan.md`에서 해당 날짜의 주제로 쓴다. 써둔 글이 있으면 그것을 보여준다. 일정이나 영업일이 바뀌면 `plan.md`를 고치고 사장님께 한 줄로 알린다.
 
 ## 말투를 배울 때
 
