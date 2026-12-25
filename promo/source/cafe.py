@@ -448,7 +448,7 @@ class Person:
         for i,q in enumerate((-1,1)):
             S=Tm@V((q*.150,0,.375)); t=hands[i]; t=Tm@V((q*.215,-.03,-.03)) if t is None else V(t); L1,L2=.235,.235
             d=t-S; L=min(d.length,L1+L2-.002); d.normalize(); tt=S+d*L; a=(L1*L1-L2*L2+L*L)/(2*L); h=math.sqrt(max(0,L1*L1-a*a))
-            pole=Tm.to_3x3()@V((q*(.6+elbow[i]),.45,-.9 if not(i==1 and pel<.6) else -.12)); pole=(pole-d*pole.dot(d)).normalized(); E_=S+d*a+pole*h
+            pole=Tm.to_3x3()@V((q*(.6+elbow[i]),.45,s.pz[i] if hasattr(s,'pz') else -.9 if not(i==1 and pel<.6) else -.12)); pole=(pole-d*pole.dot(d)).normalized(); E_=S+d*a+pole*h
             P=s.fore[i].data.splines[0].bezier_points
             for b,c in zip(P,(S,E_,tt)): b.co=c
             if s.up:

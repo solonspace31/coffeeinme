@@ -18,3 +18,9 @@ Blender(`bpy` 5.3) 스크립트로 만든 3D 애니메이션입니다. 이 폴�
 - `cafe.py`: 가게, 소품, 인물 모델  ·  `shots.py`: 장면별 연기와 카메라
 - `post.py`: 자막 문구와 편집  ·  `music.py`: 직접 합성한 음악
 - `textures.py`: 가게 사진에서 로고, 벽화, 메뉴판을 추출 (사진은 저장소에 없음, 결과물만 `tex/`에 있음)
+
+## 두 손님 릴스 (`naeanui-coffee-duo-reels.mp4`)
+
+    for s in d1 d2 d3 d4 d5; do python duo.py $s; done        # out/duo
+    python duo_music.py $(python duo_post.py --times)         # out/music_duo.wav
+    python duo_post.py 0 99999 out/duo.mp4                    # 편집·자막, 이후 음악 합치기는 위와 같음
