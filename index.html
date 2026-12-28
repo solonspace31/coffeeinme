@@ -72,8 +72,8 @@ nav a:hover{text-decoration:underline}
 
 /* hero: 로고의 구성 그대로 — 부챗살 창문 아래 커피 */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,6vw,96px);align-items:center;min-height:calc(100svh - 72px);padding-block:24px 48px}
-.hero h1 span{display:block}
-.hero .lead{margin-top:28px;font-size:clamp(17px,1.5vw,20px);max-width:30em;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero .lead{font-size:clamp(22px,2.5vw,34px);line-height:1.6;max-width:18em}
 .hero .btns{margin-top:36px}
 .now{margin-top:28px;font-size:16px;font-weight:600}
 .window{width:min(100%,460px,calc((100svh - 140px)*.64));justify-self:end}
@@ -197,7 +197,6 @@ footer ul{display:flex;flex-wrap:wrap;gap:24px;list-style:none;margin:0;padding:
   nav a{display:block}
   .hero{grid-template-columns:1fr;min-height:0;padding-block:32px 24px}
   .window{justify-self:center;width:min(100%,280px)}
-  .hero .lead{margin-top:18px}
   .hero .btns{margin-top:24px}
   .now{margin-top:18px}
   .head,.result,.sat,.beans .grid,.visit,.panel{grid-template-columns:1fr}
@@ -243,7 +242,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:24px;list-style:none;margin:0;padding:
 <main id="main">
   <div class="wrap hero">
     <div>
-      <h1><span>토요일에 볶고,</span><span>한 잔씩 내립니다</span></h1>
+      <h1 class="sr">내안의 커피</h1>
       <p class="lead">내안의 커피는 2020년부터 목포 신흥로에서 원두를 직접 볶는 동네 카페입니다.</p>
       <div class="btns">
         <a class="btn" href="https://map.naver.com/p/search/%EB%AA%A9%ED%8F%AC%20%EB%82%B4%EC%95%88%EC%9D%98%EC%BB%A4%ED%94%BC" target="_blank" rel="noopener">지도로 길 찾기</a>
